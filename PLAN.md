@@ -9,15 +9,18 @@ Local toolchain found: Node 24.12 (LTS line), pnpm 12.23, git 2.52, gh 2.90.
 | Step | Status | Notes |
 |---|---|---|
 | 0. Spec gaps | Done 2026-11-29 | G1–G17 folded into SPEC.md v0.5. The optional instruction rewording in G10 is **not** applied (still your call). |
-| 1. Scaffold, CI, deploy | Done 2026-11-29 | See "Step 1 notes" below. Not committed, not pushed, CI not yet run on GitHub. |
+| 1. Scaffold, CI, deploy | Done 2026-11-29 | See "Step 1 notes" below. Committed in `0be5f36`. |
 | 2. normalizeName, units, parseItemLine | Done 2026-11-29 | See "Step 2 notes" below. Committed in `0be5f36`. |
-| 3–11 | Done 2026-11-29 (code) | See "Steps 3–11 notes". Not committed. What's left needs you: see "Still open" below. |
+| 3–11 | Done 2026-11-29 (code) | See "Steps 3–11 notes". Committed in `e66493d`. What's left needs you: see "Still open" below. |
+| Row menu button | Done 2026-11-29 | Each list row has a ⋮ button that opens the item's edit sheet; long press and right click still do. Committed in `9123cdd`. |
+| Publish | In progress 2026-11-29 | Public repo `karencold/kitchen-list` created and `main` pushed, so CI runs on GitHub from here on. Pages, DNS and the first deploy: see "Still open". |
 
 **Still open (needs you)**
-- GitHub repo + push, DNS `CNAME list → <user>.github.io`, Pages settings (source GitHub Actions, custom domain, Enforce HTTPS). CI has never run on GitHub.
-- `SOURCE_URL` in `apps/web/src/config.ts` assumes `https://github.com/karencold/kitchen-list`; confirm or change.
+- Repo Settings → Pages: source **GitHub Actions**, custom domain `list.karencold.com`, **Enforce HTTPS** (available once the certificate is issued). Until Pages is enabled, the `deploy` job fails; re-run it afterwards.
+- DNS: `CNAME list → karencold.github.io`. Verify the domain in the GitHub account settings (prevents takeover).
+- After the first successful deploy: open `https://list.karencold.com`, check the CSP and the service worker there, then deploy a second time to see the update banner (SPEC §10).
 - `LICENSE` copyright holder ("Kitchen List contributors" for now).
-- Real-device checks: install + standalone launch on Android and iOS, notch/home indicator, swipe and long press on touch, Android share target, iOS clipboard prompt, airplane mode on the production URL.
+- Real-device checks: install + standalone launch on Android and iOS, notch/home indicator, swipe, long press and the ⋮ button on touch, Android share target, iOS clipboard prompt, backup export/import, airplane mode on the production URL.
 - 5 real assistant answers (en + ru) as fixtures for the "no unparsed lines" acceptance check.
 - The optional AI-instruction rewording from G10 (not applied).
 
@@ -105,7 +108,7 @@ Not needed: `fast-check` (a ~20-line seeded generator covers the property-style 
 
 ### 0.4 Only you can do
 
-1. Create the GitHub repo (proposed name `kitchen-list`) on the account that owns `<user>.github.io`.
+1. ~~Create the GitHub repo (proposed name `kitchen-list`) on the account that owns `<user>.github.io`.~~ Done 2026-11-29: `karencold/kitchen-list`, public. `SOURCE_URL` matches it.
 2. DNS: `CNAME list → <user>.github.io`.
 3. Repo Settings → Pages: Source = **GitHub Actions**, custom domain `list.karencold.com`, **Enforce HTTPS**. Also verify the domain in account settings (prevents takeover).
 4. Tell me the copyright holder name for `LICENSE`.
