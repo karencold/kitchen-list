@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { en } from './en'
 import { detectLocale, interpolate, setLocale, t } from './index'
+import { ru } from './ru'
 
 describe('detectLocale', () => {
   it('maps ru-* to ru and everything else to en', () => {
@@ -23,8 +25,21 @@ describe('interpolate', () => {
 describe('t', () => {
   it('follows the current locale', () => {
     setLocale('ru')
-    expect(t('app.placeholder')).toBe('Здесь будет ваш список покупок.')
+    expect(t('list.taken', { n: 2 })).toBe('Взято (2)')
     setLocale('en')
-    expect(t('app.placeholder')).toBe('Your shopping list will live here.')
+    expect(t('list.taken', { n: 2 })).toBe('Taken (2)')
+  })
+})
+
+describe('dictionaries', () => {
+  it('use the same placeholders in both languages', () => {
+    const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort()
+    for (const key of Object.keys(en) as Array<keyof typeof en>) {
+      expect(placeholders(ru[key]), key).toEqual(placeholders(en[key]))
+    }
+  })
+
+  it('has no empty strings', () => {
+    for (const [key, value] of [...Object.entries(en), ...Object.entries(ru)]) expect(value.trim(), key).not.toBe('')
   })
 })

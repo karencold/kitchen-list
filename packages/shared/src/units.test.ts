@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { formatNumber, formatQuantity, lookupUnit, parseNumber, roundBase } from './units'
+import {
+  formatNumber,
+  formatQuantity,
+  fromDisplayQuantity,
+  lookupUnit,
+  parseNumber,
+  roundBase,
+  toDisplayQuantity,
+} from './units'
 
 describe('lookupUnit', () => {
   it.each([
@@ -69,6 +77,21 @@ describe('formatNumber', () => {
     expect(formatNumber(0.25, 'ru')).toBe('0,25')
     expect(formatNumber(2, 'ru')).toBe('2')
     expect(formatNumber(1234567.8, 'en')).toBe('1234567.8')
+  })
+})
+
+describe('toDisplayQuantity / fromDisplayQuantity (edit sheet)', () => {
+  it('picks kg/l only when exact, like formatQuantity', () => {
+    expect(toDisplayQuantity(1500, 'g')).toEqual({ value: 1.5, unit: 'kg' })
+    expect(toDisplayQuantity(1234, 'g')).toEqual({ value: 1234, unit: 'g' })
+    expect(toDisplayQuantity(2000, 'ml')).toEqual({ value: 2, unit: 'l' })
+    expect(toDisplayQuantity(12, 'pcs')).toEqual({ value: 12, unit: 'pcs' })
+  })
+
+  it('converts back to base units, rounded', () => {
+    expect(fromDisplayQuantity(1.5, 'kg')).toEqual({ quantity: 1500, unit: 'g' })
+    expect(fromDisplayQuantity(0.333, 'l')).toEqual({ quantity: 333, unit: 'ml' })
+    expect(fromDisplayQuantity(3, 'pcs')).toEqual({ quantity: 3, unit: 'pcs' })
   })
 })
 

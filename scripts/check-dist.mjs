@@ -16,6 +16,7 @@ const ALLOWED_HOSTS = new Map([
   ['www.w3.org', 'XML namespaces (SVG, MathML, XLink) in the Vue runtime'],
   ['vuejs.org', 'error-reference link inside Vue runtime error messages'],
   ['bit.ly', 'documentation link inside a Workbox console warning'],
+  ['json-schema.org', '`$schema` identifier strings in Zod’s JSON Schema generator'],
   [ORIGIN_HOST, 'the app origin'],
   ['github.com', 'the "About" link to the source code'],
 ])
@@ -95,7 +96,26 @@ if (manifestRaw !== null) {
   const manifest = JSON.parse(manifestRaw)
   if (manifest.start_url !== '/') fail(`manifest start_url must be "/", found "${manifest.start_url}"`)
   if (manifest.scope !== '/') fail(`manifest scope must be "/", found "${manifest.scope}"`)
+  if (manifest.display !== 'standalone') fail('manifest display must be "standalone"')
+  const icons = Array.isArray(manifest.icons) ? manifest.icons : []
+  for (const [label, test] of [
+    ['192px', (icon) => icon.sizes === '192x192'],
+    ['512px', (icon) => icon.sizes === '512x512' && icon.purpose !== 'maskable'],
+    ['512px maskable', (icon) => icon.sizes === '512x512' && icon.purpose === 'maskable'],
+  ]) {
+    if (!icons.some(test)) fail(`manifest needs a ${label} icon (SPEC §7)`)
+  }
+  for (const icon of icons) {
+    if (!existsSync(join(DIST, icon.src))) fail(`manifest icon ${icon.src} is missing from dist`)
+  }
+  if (manifest.share_target?.action !== '/import' || manifest.share_target?.method !== 'GET') {
+    fail('manifest share_target must be GET /import (SPEC §5)')
+  }
 }
+if (index !== null && !/<link rel="apple-touch-icon" href="\/apple-touch-icon-180x180\.png"/.test(index)) {
+  fail('index.html needs the 180px apple-touch-icon (SPEC §7)')
+}
+read('apple-touch-icon-180x180.png')
 
 // 5. Service worker.
 read('sw.js')

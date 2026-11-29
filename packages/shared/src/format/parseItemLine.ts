@@ -51,6 +51,8 @@ const START_QUANTITY = new RegExp(
 const SEPARATOR = /\s[-–—]\s/gu
 const TRAILING_PARENS = /\(([^()]*)\)$/u
 const EDGE_PUNCTUATION = /^[\s:;,—–-]+|[\s:;,—–-]+$/gu
+/** "Milk 1 l:" — stripped first so it doesn't hide the quantity. */
+const TRAILING_PUNCTUATION = /[\s:;,]+$/u
 
 /**
  * Parses one item line (list markers and checkboxes already removed) into a
@@ -58,7 +60,11 @@ const EDGE_PUNCTUATION = /^[\s:;,—–-]+|[\s:;,—–-]+$/gu
  * nothing is left for a name, e.g. "500 g" or "—".
  */
 export function parseItemLine(input: string): ParsedItemLine | null {
-  const text = input.normalize('NFC').replace(/\s+/gu, ' ').trim()
+  const text = input
+    .normalize('NFC')
+    .replace(/\s+/gu, ' ')
+    .replace(TRAILING_PUNCTUATION, '')
+    .trim()
   if (!text) return null
 
   const split = splitNote(text)
@@ -94,9 +100,11 @@ export function parseItemLine(input: string): ParsedItemLine | null {
     if (head === before) break
   }
 
-  // Still nothing: try the start ("0,5 л сливки", "2-3 яблока").
-  if (!measure && range === null) {
-    const rangeMatch = START_RANGE.exec(head)
+  // No quantity yet: try the start ("0,5 л сливки", "2-3 яблока"). A range found
+  // at the end doesn't block this, or the name would keep a leading quantity that
+  // the next parse would take ("1/2 kg молоко 2 - 3 pcs").
+  if (!measure) {
+    const rangeMatch = range === null ? START_RANGE.exec(head) : null
     if (rangeMatch?.[1] !== undefined && rangeMatch[2] !== undefined) {
       range = rangeMatch[1]
       head = rangeMatch[2]
@@ -134,15 +142,20 @@ export function parseItemLine(input: string): ParsedItemLine | null {
   }
 }
 
+const ENDS_WITH_NUMBER = new RegExp(String.raw`(?:^|\s)${NUM}$`, 'u')
+const STARTS_WITH_NUMBER = new RegExp(String.raw`^${NUM}(?![\p{L}\p{N}])`, 'u')
+
 /**
- * Splits at the first dash separator. A separator between two numbers
- * ("2 - 3 pcs") is part of a range, not the start of a note.
+ * Splits at the first dash separator. A hyphen or en dash between two
+ * standalone numbers ("2 - 3 pcs") is part of a range, not the start of a note.
+ * The em dash, which the serializer writes, always separates.
  */
 function splitNote(text: string): { head: string; note: string | null } {
   for (const match of text.matchAll(SEPARATOR)) {
     const left = text.slice(0, match.index)
     const right = text.slice(match.index + match[0].length)
-    if (/\d$/u.test(left) && /^\d/u.test(right)) continue
+    const isRange = !match[0].includes('—') && ENDS_WITH_NUMBER.test(left) && STARTS_WITH_NUMBER.test(right)
+    if (isRange) continue
     return { head: left.trim(), note: right.trim() || null }
   }
   return { head: text, note: null }

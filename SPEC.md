@@ -85,7 +85,9 @@ The object stores mirror future server tables. There is no `user_id`: the plan i
 | `meta` | schema_version, device_id, locale, sync_config (Phase 2), onboarding flags | |
 
 - **Op log in Phase 1:** with sync disabled, keep the last 500 ops and prune older ones. On the first sync in Phase 2, the client uploads a full snapshot and then streams ops.
-- **Timestamps** are ISO 8601 UTC strings.
+- **Timestamps** are ISO 8601 UTC strings. Items created by one `items.import` get `client_ts + n ms` (n = position in the payload), so the pasted order survives: in-section order is `created_at`, then `id`, and ids are random UUIDs.
+- **`meta`** holds per-device settings (`device_id`, `locale`, `first_run_at`, `last_backup_at`, `backup_reminder_dismissed_at`, `install_snoozed_until`, `persist_requested`). They are not list state: no ops, not in backups, never synced.
+- **Backup file:** `{ "app": "kitchen-list", "format_version": 1, "exported_at", "state" }`, validated with Zod and the cross-entity checks in `stateProblems` (one fallback section, references resolve, unique aliases) before the confirm.
 - **Trip snapshot:** `trip.finish` writes `trips.lines = [{ product_id, name, section_name, quantity, unit, note, outcome: taken | unavailable | pending }]` in section order. History, «Скопировать итог» and Phase 2's `get_last_trip` read it: at finish, unavailable items go back to pending and lose their link to the trip, and not-bought items never had one.
 - **Default sections** are seeded on first run in the detected locale (`navigator.language` starting with `ru` → ru, otherwise en):
   - en: Produce · Bakery · Dairy & eggs · Meat & fish · Pantry · Frozen · Drinks · Snacks & sweets · Household · Other
@@ -155,7 +157,7 @@ Here `[x]` means bought, `[ ] … — not in store` means it was not available, 
 - Emoji markers: `✅ ☑ ✔` mean checked; `⬜ ☐` mean unchecked.
 
 **Note**
-- The text after the **first** ` — `, ` – ` or ` - ` (with spaces around the dash), or in trailing parentheses, is the note. Later dashes stay inside the note. A dash with a number on both sides (`2 - 3 шт`) is a range, not a separator.
+- The text after the **first** ` — `, ` – ` or ` - ` (with spaces around the dash), or in trailing parentheses, is the note. Later dashes stay inside the note. A hyphen or en dash between two standalone numbers (`2 - 3 шт`) is a range, not a separator. The em dash, which the serializer writes, always separates (so `Vitamin B12 — 2 - 3 pcs` splits after «Vitamin B12»).
 - Status keywords («нет в магазине», «нет в наличии», «не было», "not in store", "not available", "out of stock"): if the **last** dash segment of the note, or a trailing `(…)`, equals one of them (after `normalizeName`), the item is `unavailable` and that segment is dropped from the note. The serializer always writes the keyword last, so `Tomatoes 500 g — ripe — not in store` round-trips as note "ripe", status `unavailable`.
 - When several parts produce a note (pack word, raw range, parentheses, dash note), they are joined with `, ` in that order.
 
@@ -175,7 +177,8 @@ Here `[x]` means bought, `[ ] … — not in store` means it was not available, 
 - A number followed by `%` is never a quantity (`Молоко 3,2% 1 л` → name «Молоко 3,2%», 1000 ml). A bare number (no unit) must be its own token (`7up` stays a name). A quantity must be > 0 after rounding; otherwise the text stays in the name.
 - Units outside the table are not guessed: `1000 mg`, `10 штук` stay in the name.
 - The name is trimmed of leading and trailing `: ; , – —`. This also handles a leading dash used as a bullet («— молоко»).
-- Order: strip a trailing `(…)` into the note and take a quantity from the end, repeating until nothing changes; if there is still no quantity, try the start (`0,5 л сливки`).
+- Order: strip trailing `: ; ,` (so `Milk 1 l:` keeps its quantity); strip a trailing `(…)` into the note and take a quantity from the end, repeating until nothing changes; if there is still no quantity, try the start (`0,5 л сливки`). A range found at the end doesn't stop the start check, otherwise `1/2 kg молоко 2 - 3 pcs` would keep «1/2 kg» in the name and re-import differently.
+- **Stability** (tested with ~50,000 generated messy documents): for any parsed line, `parseList(serializeList(parsed))` gives the same name, quantity, unit, note and status.
 - **Exact round-trip:** base values are rounded to 0.01 on parse and after every sum. The formatter uses kg/l only when the value is ≥ 1000 and the conversion is exact to 2 decimals; otherwise it prints g/ml.
 
 **Not item lines**
@@ -259,7 +262,7 @@ Russian template:
 `{sections}` is a quoted, comma-separated list (`"Produce", "Bakery", …` / `«Овощи и фрукты», «Хлеб и выпечка», …`), so a section name containing `&` or `,` stays unambiguous. The templates live in `packages/shared` with the rest of the format.
 
 ### URL import (bonus)
-- `/#import=<base64url(utf-8 markdown)>`: on load, decode it (max 8 KB), validate, open the preview, and clear the hash with `history.replaceState`. The data stays in the fragment and is never sent to the hosting server.
+- `/#import=<base64url(utf-8 markdown)>`: on load, decode it (max 8 KB), validate, open the preview, and clear the hash with `history.replaceState`. The data stays in the fragment and is never sent to the hosting server. This runs in a router guard, so it also works when the hash changes while the app is open (a same-document navigation, with no page load), and the redirect to `/import` replaces the history entry.
 - `share_target` in the manifest (`action: "/import"`, GET, params `text`, `title`, `url`) lets the user share text into the PWA on Android. GET puts the text in the query string; it is served from the SW precache (share targets exist only for installed apps), so it never reaches the hosting server. The app reads it and strips it with `history.replaceState` right away.
 - iOS: links do not open the installed web app, and Safari's storage is separate from the installed app. When a hash import arrives in a non-standalone Safari tab on iOS, show «Скопируйте и вставьте в установленное приложение» with a copy button.
 

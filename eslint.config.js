@@ -26,11 +26,22 @@ const networkProperties = [
 const PERSISTENCE_ONLY =
   'Only src/db and src/stores may touch IndexedDB. Components dispatch ops through the store.'
 
+// Zod must run jitless under the CSP; packages/shared exports the configured instance.
+const ZOD_FROM_SHARED = "Import { z } from '@kitchen-list/shared' (configured jitless for the CSP)."
+
 export default defineConfig(
   { ignores: ['**/dist/**', '**/dev-dist/**', '**/node_modules/**', '**/coverage/**', '.claude/**'] },
   js.configs.recommended,
   tseslint.configs.recommended,
   pluginVue.configs['flat/recommended'],
+  {
+    rules: {
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_', ignoreRestSiblings: true },
+      ],
+    },
+  },
   {
     files: ['**/*.vue'],
     languageOptions: {
@@ -57,6 +68,7 @@ export default defineConfig(
       'scripts/**/*.{js,mjs}',
       'apps/web/vite.config.ts',
       'apps/web/vitest.config.ts',
+      'apps/web/pwa-assets.config.ts',
       'apps/web/build/**/*.ts',
       'packages/*/vitest.config.ts',
     ],
@@ -71,12 +83,21 @@ export default defineConfig(
   },
   {
     files: ['apps/web/src/**/*.{ts,vue}'],
+    rules: {
+      'no-restricted-imports': ['error', { paths: [{ name: 'zod', message: ZOD_FROM_SHARED }] }],
+    },
+  },
+  {
+    files: ['apps/web/src/**/*.{ts,vue}'],
     ignores: ['apps/web/src/db/**', 'apps/web/src/stores/**'],
     rules: {
       'no-restricted-imports': [
         'error',
         {
-          paths: [{ name: 'idb', message: PERSISTENCE_ONLY }],
+          paths: [
+            { name: 'idb', message: PERSISTENCE_ONLY },
+            { name: 'zod', message: ZOD_FROM_SHARED },
+          ],
           patterns: [{ group: ['@/db', '@/db/*', '**/db', '**/db/*'], message: PERSISTENCE_ONLY }],
         },
       ],

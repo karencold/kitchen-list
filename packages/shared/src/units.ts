@@ -91,7 +91,25 @@ export function formatNumber(value: number, locale: Locale): string {
   return locale === 'ru' ? trimmed.replace('.', ',') : trimmed
 }
 
-type DisplayUnit = 'g' | 'kg' | 'ml' | 'l' | 'pcs'
+export type DisplayUnit = 'g' | 'kg' | 'ml' | 'l' | 'pcs'
+
+export const DISPLAY_UNITS: readonly DisplayUnit[] = ['g', 'kg', 'ml', 'l', 'pcs']
+
+const DISPLAY_FACTORS: Record<DisplayUnit, UnitInfo> = { g: G, kg: KG, ml: ML, l: L, pcs: PCS }
+
+/** The unit the formatter would show (kg / l only when exact to 2 decimals). */
+export function toDisplayQuantity(quantity: number, unit: BaseUnit): { value: number; unit: DisplayUnit } {
+  const hundredths = Math.round(quantity * 100)
+  if (unit !== 'pcs' && hundredths >= 100_000 && hundredths % 1000 === 0) {
+    return { value: hundredths / 100_000, unit: unit === 'g' ? 'kg' : 'l' }
+  }
+  return { value: roundBase(quantity), unit }
+}
+
+export function fromDisplayQuantity(value: number, unit: DisplayUnit): { quantity: number; unit: BaseUnit } {
+  const info = DISPLAY_FACTORS[unit]
+  return { quantity: roundBase(value * info.factor), unit: info.base }
+}
 
 const UNIT_LABELS: Record<Locale, Record<DisplayUnit, string>> = {
   en: { g: 'g', kg: 'kg', ml: 'ml', l: 'l', pcs: 'pcs' },

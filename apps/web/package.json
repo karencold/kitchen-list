@@ -9,15 +9,25 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "vue-tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json"
+    "typecheck": "vue-tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
+    "icons": "pwa-assets-generator"
   },
   "dependencies": {
     "@kitchen-list/shared": "workspace:*",
-    "vue": "^3.5.46"
+    "@vueuse/core": "^15.1.0",
+    "@vueuse/integrations": "^15.1.0",
+    "idb": "^8.0.4",
+    "pinia": "^4.1.0",
+    "sortablejs": "^1.15.7",
+    "vue": "^3.5.46",
+    "vue-router": "^5.5.3"
   },
   "devDependencies": {
     "@types/node": "^24.19.4",
+    "@types/sortablejs": "^1.15.9",
+    "@vite-pwa/assets-generator": "^2.0.0",
     "@vitejs/plugin-vue": "^6.0.11",
+    "fake-indexeddb": "^6.2.8",
     "typescript": "~6.0.3",
     "vite": "^8.4.0",
     "vite-plugin-pwa": "^2.0.0",

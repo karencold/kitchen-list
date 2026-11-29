@@ -1,8 +1,9 @@
-import { readonly, ref } from 'vue'
+import type { Locale } from '@kitchen-list/shared'
+import { readonly, ref, watchEffect } from 'vue'
 import { en } from './en'
 import { ru } from './ru'
 
-export type Locale = 'en' | 'ru'
+export type { Locale }
 export type MessageKey = keyof typeof en
 /** Every locale must define every key: a missing one fails typecheck. */
 export type Messages = Record<MessageKey, string>
@@ -18,8 +19,18 @@ export function detectLocale(language?: string): Locale {
 
 const current = ref<Locale>(detectLocale())
 
+if (typeof document !== 'undefined') {
+  watchEffect(() => {
+    document.documentElement.lang = current.value
+  })
+}
+
 export function setLocale(locale: Locale): void {
   current.value = locale
+}
+
+export function getLocale(): Locale {
+  return current.value
 }
 
 /** Replaces `{name}` placeholders; unknown placeholders are left as they are. */

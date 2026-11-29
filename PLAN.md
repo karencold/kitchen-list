@@ -10,8 +10,25 @@ Local toolchain found: Node 24.12 (LTS line), pnpm 12.23, git 2.52, gh 2.90.
 |---|---|---|
 | 0. Spec gaps | Done 2026-11-29 | G1–G17 folded into SPEC.md v0.5. The optional instruction rewording in G10 is **not** applied (still your call). |
 | 1. Scaffold, CI, deploy | Done 2026-11-29 | See "Step 1 notes" below. Not committed, not pushed, CI not yet run on GitHub. |
-| 2. normalizeName, units, parseItemLine | Done 2026-11-29 | See "Step 2 notes" below. Not committed. |
-| 3–11 | Not started | |
+| 2. normalizeName, units, parseItemLine | Done 2026-11-29 | See "Step 2 notes" below. Committed in `0be5f36`. |
+| 3–11 | Done 2026-11-29 (code) | See "Steps 3–11 notes". Not committed. What's left needs you: see "Still open" below. |
+
+**Still open (needs you)**
+- GitHub repo + push, DNS `CNAME list → <user>.github.io`, Pages settings (source GitHub Actions, custom domain, Enforce HTTPS). CI has never run on GitHub.
+- `SOURCE_URL` in `apps/web/src/config.ts` assumes `https://github.com/karencold/kitchen-list`; confirm or change.
+- `LICENSE` copyright holder ("Kitchen List contributors" for now).
+- Real-device checks: install + standalone launch on Android and iOS, notch/home indicator, swipe and long press on touch, Android share target, iOS clipboard prompt, airplane mode on the production URL.
+- 5 real assistant answers (en + ru) as fixtures for the "no unparsed lines" acceptance check.
+- The optional AI-instruction rewording from G10 (not applied).
+
+**Steps 3–11 notes**
+- **Tests:** 265 in `shared` + 16 in `web` (store against fake IndexedDB, hash import, i18n parity). Round-trip property over 1,500 generated messy documents per run; a one-off 50,000-document run also passed.
+- **Bugs found by tests and fixed:** a trailing `:` hid the quantity; a range at the end left a leading quantity in the name (unstable re-import); the em dash after a name ending in a digit was taken for a range; imported items shared one timestamp, so in-section order followed random UUIDs instead of the paste (fixed by `client_ts + n ms`).
+- **Bugs found in the browser and fixed:** `#import=` links never imported (the router read the URL before the startup code ran; now a router guard, which also handles in-app hash changes); bottom-bar buttons weren't centered; Escape closed every stacked sheet; edit-sheet inputs had no accessible names; the merge toast showed the typed text instead of the product name.
+- **Verified in the browser (`pnpm preview`, Chromium):** first run seeds sections; import preview (sections, merges, checked, skipped) → import → undo; hash import on load and in-app; tap, mouse swipe, right-click edit; add with autocomplete and merge; finish → result text → manual-copy fallback when the clipboard is blocked; history and re-add; section reorder by button and drag; en/ru switch persists; update banner appears for a new build, never auto-reloads, reloads on tap; offline load of `/history` and `/sections` with the server stopped; zero CSP violations (buffered `ReportingObserver`); 375 px light and dark.
+- **Not verified here:** backup export (it's a file download) and import (file picker) were tested only in unit tests; `navigator.share` paths (not available in this browser); `beforeinstallprompt` and the iOS install steps.
+- Zod's `json-schema.org` strings are allowlisted in `check-dist` (they're `$schema` identifiers, never fetched). The main bundle is ~96 KB gzipped, Zod is a large part of it; `zod/mini` could shrink it later.
+- Screenshots for the README are in `docs/screenshots/`, taken from `pnpm preview` at 375 px.
 
 **Step 1 notes**
 - **TypeScript is pinned to `~6.0.3`**, not 7.0: `typescript-eslint` 8.74 supports only TypeScript < 6.1. Revisit when it supports 7.

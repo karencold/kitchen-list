@@ -1,10 +1,12 @@
+import { createPinia } from 'pinia'
 import { createApp } from 'vue'
-import { registerSW } from 'virtual:pwa-register'
 import App from './App.vue'
+import { captureInstallPrompt } from './lib/installPrompt'
+import { router } from './router'
 import './styles/base.css'
 
-createApp(App).mount('#app')
+// Chromium fires this early; keep it for the install banner.
+captureInstallPrompt()
 
-// "prompt" mode: a new version waits for the user's consent (update banner, step 10).
-// The app never reloads on its own.
-registerSW({ immediate: true })
+// The service worker is registered by UpdateBanner ("prompt" mode, never auto-reload).
+createApp(App).use(createPinia()).use(router).mount('#app')

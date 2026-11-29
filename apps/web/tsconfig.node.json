@@ -4,5 +4,5 @@
     "types": ["node"],
     "allowImportingTsExtensions": true
   },
-  "include": ["vite.config.ts", "vitest.config.ts", "build/**/*.ts"]
+  "include": ["vite.config.ts", "vitest.config.ts", "pwa-assets.config.ts", "build/**/*.ts"]
 }

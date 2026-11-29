@@ -4,10 +4,12 @@ import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { cspPlugin } from './build/csp.ts'
 import { spa404Plugin } from './build/spa404.ts'
+import pkg from './package.json' with { type: 'json' }
 
 export default defineConfig({
   // The app lives at the root of https://list.karencold.com (SPEC §3).
   base: '/',
+  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
@@ -21,20 +23,34 @@ export default defineConfig({
       // Registration goes through `virtual:pwa-register`, bundled with the app.
       // An injected inline script would violate the CSP.
       injectRegister: false,
-      // Placeholder manifest; icons, share_target and the full manifest land in step 10.
+      // SPEC §7. Icons are generated from public/favicon.svg (`pnpm --filter @kitchen-list/web icons`).
       manifest: {
+        id: '/',
         name: 'Kitchen List',
         short_name: 'Kitchen List',
         description: 'A local-first shopping list for people who plan meals with an AI assistant.',
         start_url: '/',
         scope: '/',
         display: 'standalone',
-        theme_color: '#2f7d4f',
-        background_color: '#ffffff',
-        icons: [],
+        orientation: 'portrait',
+        theme_color: '#f6f7f5',
+        background_color: '#f6f7f5',
+        icons: [
+          { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
+          { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'maskable-icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+        // Android: share text into the installed app (SPEC §5). GET puts the text in the
+        // query string; the SW serves /import from the precache, so it never reaches the host.
+        share_target: {
+          action: '/import',
+          method: 'GET',
+          params: { title: 'title', text: 'text', url: 'url' },
+        },
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
         // 404.html is only for GitHub Pages deep links before the SW is installed.
         globIgnores: ['404.html'],
         navigateFallback: 'index.html',

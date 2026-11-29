@@ -117,6 +117,16 @@ describe('parseItemLine: ranges are kept raw in the note', () => {
     ['Eggs 2 - 3 pcs', { name: 'Eggs', note: '2 - 3 pcs' }],
     ['2-3 яблока', { name: 'яблока', note: '2-3' }],
     ['Eggs 10 - 12 — large', { name: 'Eggs', note: '10 - 12, large' }],
+    // A range at the end doesn't stop a quantity at the start (keeps re-parsing stable).
+    ['1/2 kg молоко 2 - 3 pcs', { name: 'молоко', quantity: 500, unit: 'g', note: '2 - 3 pcs' }],
+    ['500г Хлеб 2-3 шт', { name: 'Хлеб', quantity: 500, unit: 'g', note: '2-3 шт' }],
+    // A range at the start does.
+    ['2-3 1 l milk', { name: '1 l milk', note: '2-3' }],
+    // Only a hyphen or en dash between standalone numbers is a range; the em dash
+    // the serializer writes always separates, even after a name ending in a digit.
+    ['Vitamin B12 — 2 - 3 pcs, for salad', { name: 'Vitamin B12', note: '2 - 3 pcs, for salad' }],
+    ['Vitamin B12 - 2 pcs', { name: 'Vitamin B12', note: '2 pcs' }],
+    ['Eggs 10 — 12 large', { name: 'Eggs', quantity: 10, unit: 'pcs', note: '12 large' }],
   ])
 })
 
@@ -157,6 +167,10 @@ describe('parseItemLine: cleanup and invalid lines', () => {
     ['Milk 1 l', { name: 'Milk', quantity: 1000, unit: 'ml' }],
     ['Dairy:', { name: 'Dairy' }],
     ['Milk, 1 l', { name: 'Milk', quantity: 1000, unit: 'ml' }],
+    // Trailing punctuation doesn't hide the quantity.
+    ['Milk 1 l:', { name: 'Milk', quantity: 1000, unit: 'ml' }],
+    ['Eggs 10;', { name: 'Eggs', quantity: 10, unit: 'pcs' }],
+    ['Хлеб 1 шт,', { name: 'Хлеб', quantity: 1, unit: 'pcs' }],
     // A leading dash is a common bullet in Russian lists («— молоко»).
     ['— молоко 1 л', { name: 'молоко', quantity: 1000, unit: 'ml' }],
   ])
