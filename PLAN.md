@@ -13,12 +13,12 @@ Local toolchain found: Node 24.12 (LTS line), pnpm 12.23, git 2.52, gh 2.90.
 | 2. normalizeName, units, parseItemLine | Done 2026-11-29 | See "Step 2 notes" below. Committed in `0be5f36`. |
 | 3–11 | Done 2026-11-29 (code) | See "Steps 3–11 notes". Committed in `e66493d`. What's left needs you: see "Still open" below. |
 | Row menu button | Done 2026-11-29 | Each list row has a ⋮ button that opens the item's edit sheet; long press and right click still do. Committed in `9123cdd`. |
-| Publish | In progress 2026-11-29 | Public repo `karencold/kitchen-list` created and `main` pushed, so CI runs on GitHub from here on. Pages, DNS and the first deploy: see "Still open". |
+| Publish | Done 2026-11-29 | Public repo `karencold/kitchen-list`; CI passes on GitHub. Pages: source GitHub Actions, custom domain `list.karencold.com`, certificate issued, HTTPS enforced. DNS `CNAME list → karencold.github.io`. The live site serves the current build (CSP meta, service worker, manifest, 404 fallback checked with curl). |
 
 **Still open (needs you)**
-- Repo Settings → Pages: source **GitHub Actions**, custom domain `list.karencold.com`, **Enforce HTTPS** (available once the certificate is issued). Until Pages is enabled, the `deploy` job fails; re-run it afterwards.
-- DNS: `CNAME list → karencold.github.io`. Verify the domain in the GitHub account settings (prevents takeover).
-- After the first successful deploy: open `https://list.karencold.com`, check the CSP and the service worker there, then deploy a second time to see the update banner (SPEC §10).
+- Verify `karencold.com` in the GitHub account settings (Pages → Add a domain, TXT record). Prevents takeover of the subdomain.
+- Recheck that `http://list.karencold.com` redirects to `https://`. Right after HTTPS was enforced it still answered 200 over plain HTTP (GitHub rolls the setting out gradually).
+- In a browser on `https://list.karencold.com`: no CSP violations in the console, the service worker activates, the app loads in airplane mode. Then deploy a second time to see the update banner (SPEC §10).
 - `LICENSE` copyright holder ("Kitchen List contributors" for now).
 - Real-device checks: install + standalone launch on Android and iOS, notch/home indicator, swipe, long press and the ⋮ button on touch, Android share target, iOS clipboard prompt, backup export/import, airplane mode on the production URL.
 - 5 real assistant answers (en + ru) as fixtures for the "no unparsed lines" acceptance check.
@@ -109,8 +109,8 @@ Not needed: `fast-check` (a ~20-line seeded generator covers the property-style 
 ### 0.4 Only you can do
 
 1. ~~Create the GitHub repo (proposed name `kitchen-list`) on the account that owns `<user>.github.io`.~~ Done 2026-11-29: `karencold/kitchen-list`, public. `SOURCE_URL` matches it.
-2. DNS: `CNAME list → <user>.github.io`.
-3. Repo Settings → Pages: Source = **GitHub Actions**, custom domain `list.karencold.com`, **Enforce HTTPS**. Also verify the domain in account settings (prevents takeover).
+2. ~~DNS: `CNAME list → <user>.github.io`.~~ Done 2026-11-29.
+3. ~~Repo Settings → Pages: Source = **GitHub Actions**, custom domain `list.karencold.com`, **Enforce HTTPS**.~~ Done 2026-11-29. Still open: verify the domain in account settings (prevents takeover).
 4. Tell me the copyright holder name for `LICENSE`.
 5. Later: paste 5 real assistant answers (en + ru) that follow the instruction. They become test fixtures for the §10 "no unparsed lines" check.
 6. Real-device checks on Android and iOS (§3).
