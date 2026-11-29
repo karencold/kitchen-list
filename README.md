@@ -18,7 +18,7 @@ Your assistant (Claude, or any other) writes the shopping list as a markdown che
 2. Open **⋮ → Copy AI instructions** and paste them into your assistant: the instructions of a Claude Project, or simply the chat.
 3. Ask for a list, e.g. *"Plan three dinners for two and give me the shopping list."*
 4. Copy the answer, tap **Import → Paste from clipboard**, check the preview, and tap **Import**.
-5. In the store: **tap** to tick an item off, **swipe left** for "not in store", **long press** to edit.
+5. In the store: **tap** to tick an item off, **swipe left** for "not in store", and tap **⋮** on the row (or long press it) to edit.
 6. Tap **Finish shopping → Copy result** and paste it back to your assistant. It sees what you bought, what wasn't there, and what's left.
 
 Importing again merges with what's already on the list (`eggs 5` onto `Eggs 10 pcs` gives `Eggs 15 pcs`), and the preview shows every merge before you confirm. Each import can be undone for 10 seconds.

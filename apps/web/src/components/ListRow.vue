@@ -9,6 +9,8 @@ const props = defineProps<{ name: string; quantity: string | null; note: string 
 const emit = defineEmits<{ tap: []; swipe: []; edit: [] }>()
 const { t } = useI18n()
 
+// Gestures live on the whole row, so a swipe can start anywhere, the ⋮ button included.
+// A plain tap on ⋮ is left to its own click handler (which also covers the keyboard).
 const row = ref<HTMLElement | null>(null)
 const { offset } = useRowGestures(row, {
   onTap: () => emit('tap'),
@@ -28,25 +30,39 @@ const swipeLabel = computed(() => (props.status === 'unavailable' ? t('edit.mark
     <div
       ref="row"
       class="row"
-      role="button"
-      tabindex="0"
-      :aria-pressed="status === 'taken'"
-      :aria-label="t('list.rowLabel', { name })"
       :style="offset ? { transform: `translateX(${offset}px)`, transition: 'none' } : undefined"
-      @keydown.enter.prevent="emit('tap')"
-      @keydown.space.prevent="emit('tap')"
     >
-      <span class="tick" aria-hidden="true">
-        <AppIcon v-if="status === 'taken'" name="check" :size="16" />
-      </span>
-      <span class="row-main">
-        <span class="row-name">{{ name }}</span>
-        <span v-if="note || status === 'unavailable'" class="row-note">
-          <span v-if="status === 'unavailable'" class="badge badge-warn">{{ t('list.notInStore') }}</span>
-          {{ note }}
+      <div
+        class="row-toggle"
+        role="button"
+        tabindex="0"
+        :aria-pressed="status === 'taken'"
+        :aria-label="t('list.rowLabel', { name })"
+        @keydown.enter.prevent="emit('tap')"
+        @keydown.space.prevent="emit('tap')"
+      >
+        <span class="tick" aria-hidden="true">
+          <AppIcon v-if="status === 'taken'" name="check" :size="16" />
         </span>
-      </span>
-      <span v-if="quantity" class="row-qty">{{ quantity }}</span>
+        <span class="row-main">
+          <span class="row-name">{{ name }}</span>
+          <span v-if="note || status === 'unavailable'" class="row-note">
+            <span v-if="status === 'unavailable'" class="badge badge-warn">{{ t('list.notInStore') }}</span>
+            {{ note }}
+          </span>
+        </span>
+        <span v-if="quantity" class="row-qty">{{ quantity }}</span>
+      </div>
+      <button
+        type="button"
+        class="row-more"
+        data-row-menu
+        :aria-label="t('list.rowMenu', { name })"
+        aria-haspopup="dialog"
+        @click="emit('edit')"
+      >
+        <AppIcon name="more" :size="20" />
+      </button>
     </div>
   </li>
 </template>
@@ -74,10 +90,9 @@ const swipeLabel = computed(() => (props.status === 'unavailable' ? t('edit.mark
 .row {
   position: relative;
   display: flex;
-  align-items: center;
-  gap: 12px;
+  align-items: stretch;
   min-height: 52px;
-  padding: 8px var(--gutter);
+  padding-left: var(--gutter);
   background: var(--surface);
   cursor: pointer;
   user-select: none;
@@ -85,6 +100,37 @@ const swipeLabel = computed(() => (props.status === 'unavailable' ? t('edit.mark
   -webkit-touch-callout: none;
   touch-action: pan-y;
   transition: transform 0.18s ease;
+}
+
+.row-toggle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+/* Full row height and a 48 px wide target; the dots line up with the gutter. */
+.row-more {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  min-height: var(--tap);
+  margin-left: 4px;
+  margin-right: calc(var(--gutter) - 14px);
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.row-more:active {
+  background: var(--surface-2);
 }
 
 .tick {

@@ -278,7 +278,7 @@ Russian template:
 - **Tap** toggles `taken`. Taken items move to a collapsed group «Взято (N)» at the bottom, struck through.
 - **Swipe left** sets «Нет в магазине» (`unavailable`). Ignore swipes that start within 24 px of the screen edge.
 - Status transitions: pending ⇄ taken by tap; pending ⇄ unavailable by swipe left; unavailable → taken by tap. Unavailable rows stay in their section, dimmed, with the «Нет в магазине» label.
-- **Long press** opens an edit sheet: quantity, unit, note, the product's section, delete.
+- The **⋮ button** at the right end of the row, a **long press** or a **right click** opens the item's edit sheet: quantity, unit, note, the product's section, delete. A swipe can start on the ⋮ button too.
 - **Add field** at the top: autocomplete from products (prefix match on aliases, ranked by `use_count`). Free text goes through `parseItemLine`. A new product goes to the fallback section; an existing pending or unavailable item merges by the §5 import rules.
 - **«Часто покупаю» chips** are shown under the empty add field.
 - A primary action «Импорт» is always visible.

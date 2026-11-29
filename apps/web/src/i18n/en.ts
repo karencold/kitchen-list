@@ -33,6 +33,7 @@ export const en = {
   'list.invalid': 'Type a product name',
   'list.saveError': 'Could not save the last change on this device.',
   'list.rowLabel': '{name}. Tap to tick off, swipe left for not in store, long press to edit.',
+  'list.rowMenu': 'Edit {name}',
 
   'menu.title': 'Actions',
   'menu.copyList': 'Copy list',

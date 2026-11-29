@@ -19,10 +19,14 @@ export interface RowGestureHandlers {
  * Tap, swipe left and long press on one list row, with pointer events.
  * The row uses `touch-action: pan-y`, so vertical scrolling stays with the
  * browser (which then cancels the pointer) and horizontal moves come to us.
+ *
+ * A tap that starts on an element marked `data-row-menu` (the ⋮ button) is not
+ * reported as a tap: that button handles its own click, keyboard included.
+ * Swipes and long presses still work from there.
  */
 export function useRowGestures(target: Ref<HTMLElement | null>, handlers: RowGestureHandlers) {
   const offset = ref(0)
-  let start: { x: number; y: number; id: number; nearEdge: boolean } | null = null
+  let start: { x: number; y: number; id: number; nearEdge: boolean; onMenu: boolean } | null = null
   let mode: 'undecided' | 'swipe' | 'scroll' = 'undecided'
   let timer: ReturnType<typeof setTimeout> | undefined
   let longPressed = false
@@ -49,6 +53,7 @@ export function useRowGestures(target: Ref<HTMLElement | null>, handlers: RowGes
       y: event.clientY,
       id: event.pointerId,
       nearEdge: event.clientX < EDGE_PX || event.clientX > width - EDGE_PX,
+      onMenu: event.target instanceof Element && event.target.closest('[data-row-menu]') !== null,
     }
     mode = 'undecided'
     longPressed = false
@@ -77,7 +82,7 @@ export function useRowGestures(target: Ref<HTMLElement | null>, handlers: RowGes
       if (mode === 'swipe' && offset.value <= -SWIPE_PX) {
         haptic()
         handlers.onSwipeLeft()
-      } else if (mode === 'undecided') {
+      } else if (mode === 'undecided' && !start.onMenu) {
         haptic()
         handlers.onTap()
       }
